@@ -1235,7 +1235,19 @@ header .logo a {
 	height: auto;
 	clear: both;
 	display: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out, transform 0.3s ease-in-out;
 }
+
+.main-navigation.is-open {
+    display: block;
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
 .main-navigation > li {
 	display: block;
 	height: auto;
@@ -1326,7 +1338,7 @@ header .logo a {
 .intro-content h1 {
 	color: #FFFFFF;
 	font-family: "poppins-medium", sans-serif;
-	font-size: 8.4rem;
+	font-size: clamp(42px, 8vw, 84px);
 	line-height: 1.071;
 	max-width: 900px;
 	margin-top: 0;
@@ -2593,6 +2605,17 @@ footer .copyright span:last-child::after {
 }
 #go-top a:hover {
 	background: #000000;
+}
+
+#go-top {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s ease-in-out, visibility 0.4s ease-in-out;
+}
+
+#go-top.show {
+    opacity: 1;
+    visibility: visible;
 }
 
 /*# sourceMappingURL=main.css.map */

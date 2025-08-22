@@ -5,287 +5,203 @@
  * ------------------------------------------------------------------- 
  */ 
 
-(function($) {
+(function() {
 
 	"use strict";
 
 	/*---------------------------------------------------- */
 	/* Preloader
 	------------------------------------------------------ */ 
-   $(window).load(function() {
+   window.addEventListener('load', function() {
+      const loader = document.querySelector("#loader");
+      const preloader = document.querySelector("#preloader");
 
-      // will first fade out the loading animation 
-    	$("#loader").fadeOut("slow", function(){
-
-        // will fade out the whole DIV that covers the website.
-        $("#preloader").delay(300).fadeOut("slow");
-
-      });       
-
-  	})
-
-
-  	/*---------------------------------------------------- */
-  	/* FitText Settings
-  	------------------------------------------------------ */
-  	setTimeout(function() {
-
-   	$('#intro h1').fitText(1, { minFontSize: '42px', maxFontSize: '84px' });
-
-  	}, 100);
-
-
-	/*---------------------------------------------------- */
-	/* FitVids
-	------------------------------------------------------ */ 
-  	$(".fluid-video-wrapper").fitVids();
-
-
-	/*---------------------------------------------------- */
-	/* Owl Carousel
-	------------------------------------------------------ */ 
-	$("#owl-slider").owlCarousel({
-        navigation: false,
-        pagination: true,
-        itemsCustom : [
-	        [0, 1],
-	        [700, 2],
-	        [960, 3]
-	     ],
-        navigationText: false
-    });
-
+      if (loader) {
+         loader.style.transition = 'opacity 0.5s';
+         loader.style.opacity = '0';
+      }
+      
+      if (preloader) {
+         setTimeout(() => {
+            preloader.style.transition = 'opacity 0.5s';
+            preloader.style.opacity = '0';
+            setTimeout(() => preloader.style.display = 'none', 500);
+         }, 300);
+      }
+  	});
 
 	/*----------------------------------------------------- */
 	/* Alert Boxes
   	------------------------------------------------------- */
-	$('.alert-box').on('click', '.close', function() {
-	  $(this).parent().fadeOut(500);
+	document.querySelectorAll('.alert-box .close').forEach(button => {
+		button.addEventListener('click', function(e) {
+			e.preventDefault();
+			this.parentElement.style.opacity = '0';
+			setTimeout(() => this.parentElement.style.display = 'none', 500);
+		});
 	});	
-
 
 	/*----------------------------------------------------- */
 	/* Stat Counter
   	------------------------------------------------------- */
-   var statSection = $("#stats"),
-       stats = $(".stat-count");
+	const statSection = document.querySelector("#stats");
 
-   statSection.waypoint({
+	if (statSection) {
+		const stats = document.querySelectorAll(".stat-count");
+		const observer = new IntersectionObserver((entries) => {
+			entries.forEach(entry => {
+				if (entry.isIntersecting) {
+					stats.forEach(stat => {
+						const target = parseInt(stat.textContent, 10);
+						let current = 0;
 
-   	handler: function(direction) {
+						const counter = setInterval(() => {
+							if (current >= target) {
+								clearInterval(counter);
+								stat.textContent = target;
+							} else {
+								current += Math.ceil(target / 100);
+								stat.textContent = current > target ? target : current;
+							}
+						}, 40);
+					});
+					observer.unobserve(statSection);
+				}
+			});
+		}, { threshold: 0.1 });
 
-      	if (direction === "down") {       		
-
-			   stats.each(function () {
-				   var $this = $(this);
-
-				   $({ Counter: 0 }).animate({ Counter: $this.text() }, {
-				   	duration: 4000,
-				   	easing: 'swing',
-				   	step: function (curValue) {
-				      	$this.text(Math.ceil(curValue));
-				    	}
-				  	});
-				});
-
-       	} 
-
-       	// trigger once only
-       	this.destroy();      	
-
-		},
-			
-		offset: "90%"
-	
-	});	
+		observer.observe(statSection);
+	}
 
 
-	/*---------------------------------------------------- */
-	/*	Masonry
-	------------------------------------------------------ */
-	var containerProjects = $('#folio-wrapper');
-
-	containerProjects.imagesLoaded( function() {
-
-		containerProjects.masonry( {		  
-		  	itemSelector: '.folio-item',
-		  	resize: true 
-		});
-
-	});
-
-
-	/*----------------------------------------------------*/
-	/*	Modal Popup
-	------------------------------------------------------*/
-   $('.item-wrap a').magnificPopup({
-
-      type:'inline',
-      fixedContentPos: false,
-      removalDelay: 300,
-      showCloseBtn: false,
-      mainClass: 'mfp-fade'
-
-   });
-
-   $(document).on('click', '.popup-modal-dismiss', function (e) {
-   	e.preventDefault();
-   	$.magnificPopup.close();
-   });
-
-	
 	/*-----------------------------------------------------*/
   	/* Navigation Menu
    ------------------------------------------------------ */  
-   var toggleButton = $('.menu-toggle'),
-       nav = $('.main-navigation');
+   const toggleButton = document.querySelector('.menu-toggle');
+   const nav = document.querySelector('.main-navigation');
 
-   // toggle button
-   toggleButton.on('click', function(e) {
+   if (toggleButton && nav) {
+       toggleButton.addEventListener('click', (e) => {
+           e.preventDefault();
+           toggleButton.classList.toggle('is-clicked');
+           nav.classList.toggle('is-open');
+       });
 
-		e.preventDefault();
-		toggleButton.toggleClass('is-clicked');
-		nav.slideToggle();
-
-	});
-
-   // nav items
-  	nav.find('li a').on("click", function() {   
-
-   	// update the toggle button 		
-   	toggleButton.toggleClass('is-clicked'); 
-   	// fadeout the navigation panel
-   	nav.fadeOut();   		
-   	     
-  	});
+       nav.querySelectorAll('li a').forEach((link) => {
+           link.addEventListener('click', () => {
+               toggleButton.classList.remove('is-clicked');
+               nav.classList.remove('is-open');
+           });
+       });
+   }
 
 
    /*---------------------------------------------------- */
   	/* Highlight the current section in the navigation bar
   	------------------------------------------------------ */
-	var sections = $("section"),
-	navigation_links = $("#main-nav-wrap li a");	
+	const sections = document.querySelectorAll("section");
+	const navigationLinks = document.querySelectorAll("#main-nav-wrap li a");
 
-	sections.waypoint( {
+	if (sections.length && navigationLinks.length) {
+		const observer = new IntersectionObserver((entries) => {
+			entries.forEach(entry => {
+				if (entry.isIntersecting) {
+					navigationLinks.forEach(link => {
+						link.parentElement.classList.remove("current");
+						if (link.getAttribute("href").substring(1) === entry.target.id) {
+							link.parentElement.classList.add("current");
+						}
+					});
+				}
+			});
+		}, { threshold: 0.25 });
 
-       handler: function(direction) {
-
-		   var active_section;
-
-			active_section = $('section#' + this.element.id);
-
-			if (direction === "up") active_section = active_section.prev();
-
-			var active_link = $('#main-nav-wrap a[href="#' + active_section.attr("id") + '"]');			
-
-         navigation_links.parent().removeClass("current");
-			active_link.parent().addClass("current");
-
-		}, 
-
-		offset: '25%'
-	});
+		sections.forEach(section => {
+			observer.observe(section);
+		});
+	}
 
 
 	/*---------------------------------------------------- */
   	/* Smooth Scrolling
   	------------------------------------------------------ */
-  	$('.smoothscroll').on('click', function (e) {
-	 	
-	 	e.preventDefault();
-
-   	var target = this.hash,
-    	$target = $(target);
-
-    	$('html, body').stop().animate({
-       	'scrollTop': $target.offset().top
-      }, 800, 'swing', function () {
-      	window.location.hash = target;
-      });
-
-  	});  
-  
-
-   /*---------------------------------------------------- */
-	/*  Placeholder Plugin Settings
-	------------------------------------------------------ */ 
-	$('input, textarea, select').placeholder()  
+  	document.querySelectorAll('.smoothscroll').forEach(anchor => {
+		anchor.addEventListener('click', function (e) {
+			e.preventDefault();
+	
+			const targetId = this.getAttribute('href');
+			const targetElement = document.querySelector(targetId);
+	
+			if (targetElement) {
+				targetElement.scrollIntoView({
+					behavior: 'smooth'
+				});
+			}
+		});
+	});
 
 
   	/*---------------------------------------------------- */
-	/*	contact form
+	/*	contact form - NOTE: This requires server-side logic (sendEmail.php)
 	------------------------------------------------------ */
 
 	/* local validation */
-	$('#contactForm').validate({
+	const contactForm = document.querySelector('#contactForm');
+	if (contactForm) {
+		contactForm.addEventListener('submit', function(e) {
+			e.preventDefault();
 
-		/* submit via ajax */
-		submitHandler: function(form) {
+			const sLoader = document.querySelector('#submit-loader');
+			const messageWarning = document.querySelector('#message-warning');
+			const messageSuccess = document.querySelector('#message-success');
 
-			var sLoader = $('#submit-loader');
+			sLoader.style.display = 'block';
 
-			$.ajax({      	
+			const formData = new FormData(this);
 
-		      type: "POST",
-		      url: "inc/sendEmail.php",
-		      data: $(form).serialize(),
-		      beforeSend: function() { 
-
-		      	sLoader.fadeIn(); 
-
-		      },
-		      success: function(msg) {
-
-	            // Message was sent
-	            if (msg == 'OK') {
-	            	sLoader.fadeOut(); 
-	               $('#message-warning').hide();
-	               $('#contactForm').fadeOut();
-	               $('#message-success').fadeIn();   
-	            }
-	            // There was an error
-	            else {
-	            	sLoader.fadeOut(); 
-	               $('#message-warning').html(msg);
-		            $('#message-warning').fadeIn();
-	            }
-
-		      },
-		      error: function() {
-
-		      	sLoader.fadeOut(); 
-		      	$('#message-warning').html("Something went wrong. Please try again.");
-		         $('#message-warning').fadeIn();
-
-		      }
-
-	      });     		
-  		}
-
-	});
-
+			fetch('inc/sendEmail.php', {
+				method: 'POST',
+				body: formData
+			})
+			.then(response => response.text())
+			.then(text => {
+				sLoader.style.display = 'none';
+				if (text == 'OK') {
+					if (messageWarning) messageWarning.style.display = 'none';
+					contactForm.style.display = 'none';
+					if (messageSuccess) messageSuccess.style.display = 'block';
+				} else {
+					if (messageWarning) {
+						messageWarning.textContent = text;
+						messageWarning.style.display = 'block';
+					}
+				}
+			})
+			.catch(() => {
+				sLoader.style.display = 'none';
+				if (messageWarning) {
+					messageWarning.textContent = "Something went wrong. Please try again.";
+					messageWarning.style.display = 'block';
+				}
+			});
+		});
+	}
 
  	/*----------------------------------------------------- */
   	/* Back to top
    ------------------------------------------------------- */ 
-	var pxShow = 300; // height on which the button will show
-	var fadeInTime = 400; // how slow/fast you want the button to show
-	var fadeOutTime = 400; // how slow/fast you want the button to hide
-	var scrollSpeed = 300; // how slow/fast you want the button to scroll to top. can be a value, 'slow', 'normal' or 'fast'
+	const goTopBtn = document.querySelector('#go-top');
 
-   // Show or hide the sticky footer button
-	jQuery(window).scroll(function() {
+	if (goTopBtn) {
+		const pxShow = 300;
 
-		if (!( $("#header-search").hasClass('is-visible'))) {
-
-			if (jQuery(window).scrollTop() >= pxShow) {
-				jQuery("#go-top").fadeIn(fadeInTime);
+		window.addEventListener('scroll', () => {
+			if (window.scrollY >= pxShow) {
+				goTopBtn.classList.add('show');
 			} else {
-				jQuery("#go-top").fadeOut(fadeOutTime);
+				goTopBtn.classList.remove('show');
 			}
+		});
+	}
 
-		}		
-
-	});		
-
-})(jQuery);
+})();
